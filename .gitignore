@@ -1,0 +1,7 @@
+.vscode
+*.sln
+Bezier/bin
+Bezier/obj
+Template
+bin
+obj
