@@ -13,13 +13,14 @@ namespace ERZ.Bezier
         private bool running = true;
 
         // Bezier
-        private readonly int bezierSections = 1000;
+        private readonly int bezierSections = 20;
         private readonly List<Vector2> controlPoints = [];
         private Vector2[] bezierPoints;
 
         // fancy extra
         Color BackgroundColor = new(40, 40, 60, 255);
         private readonly RaylibExtra raylibExtra = new();
+        Stopwatch sw = new();
         
         public RL_Window()
         {
@@ -77,13 +78,15 @@ namespace ERZ.Bezier
             if (controlPoints.Count > 1)
             {
                 int cursor = 0;
+                
+                sw.Restart();
                 for (int t = 0; t < bezierSections; t++)
                 {
                     float T = t / (float) bezierSections;
                     bezierPoints[cursor] = MathExtra.Casteljau(controlPoints.ToArray(), T);
                     cursor++;
                 }
-
+                Debug.WriteLine($"FPS: {GetFPS()}, Bezier-Caculation: {sw.Elapsed.TotalMilliseconds}, Count: {controlPoints.Count}");
                 for (int i = 1; i < bezierPoints.Length; i++)
                 {
                     DrawLineEx(bezierPoints[i - 1], bezierPoints[i], 2, Color.Gold);
