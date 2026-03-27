@@ -13,7 +13,7 @@ namespace ERZ.Bezier
         private bool running = true;
 
         // Bezier
-        private readonly int bezierSections = 20;
+        private int bezierSections = 1000;
         private readonly List<Vector2> controlPoints = [];
         private Vector2[] bezierPoints;
 
@@ -21,6 +21,8 @@ namespace ERZ.Bezier
         Color BackgroundColor = new(40, 40, 60, 255);
         private readonly RaylibExtra raylibExtra = new();
         Stopwatch sw = new();
+        Slider slider = new Slider(new Vector2(200, 200), 200, 0, 1, true, 1f);
+        readonly float PHI = (1f + MathF.Sqrt(5f))/2f;
         
         public RL_Window()
         {
@@ -55,9 +57,11 @@ namespace ERZ.Bezier
         {
             BeginDrawing();
             ClearBackground(BackgroundColor);
-            
-            raylibExtra.DrawCenterTextV(new Vector2(screenWidth/2, 150), "Bezier!", 150, new(32, 32, 52, 255), 10);
-            raylibExtra.DrawCenterTextV(new Vector2(screenWidth/2, 220), "with Labubu support", 40, new(35, 35, 55, 150), 5);
+
+            raylibExtra.DrawCenterTextV(new Vector2(screenWidth / 2, 150), "Bezier!", 150, new(32, 32, 52, 255), 10);
+            raylibExtra.DrawCenterTextV(new Vector2(screenWidth / 2, 220), "with Labubu support", 40, new(35, 35, 55, 150), 5);
+            raylibExtra.DrawCenterTextV(new Vector2(screenWidth / 2, 290), "frfr", 30, new(33,33,50, 190), 5);
+
 
             // -----Bezier-----
             // first: draw fancy extras
@@ -78,11 +82,11 @@ namespace ERZ.Bezier
             if (controlPoints.Count > 1)
             {
                 int cursor = 0;
-                
+
                 sw.Restart();
                 for (int t = 0; t < bezierSections; t++)
                 {
-                    float T = t / (float) bezierSections;
+                    float T = t / (float)bezierSections;
                     bezierPoints[cursor] = MathExtra.Casteljau(controlPoints.ToArray(), T);
                     cursor++;
                 }
@@ -93,6 +97,23 @@ namespace ERZ.Bezier
                 }
             }
 
+            // dings
+            Vector2[] v = [new(-1,0),new(0,-1),new(1,0),new(0,1)];
+            Vector2 center = new(screenWidth-50,screenHeight-50);
+            int size = screenWidth/2;
+            float angle = 180;
+            for (int i = 0; i < 12; i++)
+            {
+                float radius = size/MathF.Pow(PHI, i);
+                center = center + (v[i%4]* (size/MathF.Pow(PHI, i+1)));
+                DrawCircleSectorLines(center, radius, angle, angle+90, 50, Color.RayWhite);
+                DrawCircleV(center, 3, Color.Red);
+                angle += 90;
+                if(angle >= 360) angle = 0;
+                
+            }
+            // slider
+            slider.Draw();
 
             EndDrawing();
         }
@@ -109,6 +130,10 @@ namespace ERZ.Bezier
 
         private void HandleMouse()
         {
+            bezierSections = (int)(slider.Update()*20);
+            Console.WriteLine($"bezierSections: {bezierSections}");
+            bezierPoints = new Vector2[bezierSections];
+
             if (IsMouseButtonPressed(MouseButton.Left))
             {
                 controlPoints.Add(GetMousePosition());
